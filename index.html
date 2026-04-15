@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Voice Agent Studio</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Local Voice Agent</p>
+          <h1>Talk to your model, then hear it answer.</h1>
+          <p class="hero-text">
+            A local speech-to-text, text-to-speech, and AI chat interface. Type
+            or speak to your assistant, send the prompt to a local Ollama
+            model, and let the browser read the reply back out loud.
+          </p>
+        </div>
+        <div class="hero-card">
+          <div class="stat">
+            <span>Mode</span>
+            <strong>Ollama + browser STT/TTS</strong>
+          </div>
+          <div class="stat">
+            <span>Best in</span>
+            <strong>Chrome / Edge + Ollama</strong>
+          </div>
+          <div class="stat">
+            <span>Runs</span>
+            <strong>Locally on your machine</strong>
+          </div>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="panel panel-agent">
+          <div class="panel-heading">
+            <div>
+              <p class="panel-tag">Local AI Agent</p>
+              <h2>Send a prompt to your model</h2>
+            </div>
+            <div class="status-pill" id="agentStatus">Ready</div>
+          </div>
+
+          <div class="controls-grid agent-grid">
+            <label>
+              Model
+              <select id="modelSelect"></select>
+            </label>
+            <label class="toggle-stack">
+              <span>Reply options</span>
+              <label class="toggle-row compact">
+                <input type="checkbox" id="autoSpeakToggle" checked />
+                <span>Auto-speak answer</span>
+              </label>
+            </label>
+          </div>
+
+          <label class="field-label" for="textInput">Prompt</label>
+          <textarea
+            id="textInput"
+            rows="8"
+            placeholder="Type what you want to ask your local model..."
+          ></textarea>
+
+          <label class="field-label" for="systemPromptInput">System prompt</label>
+          <textarea
+            id="systemPromptInput"
+            rows="4"
+            placeholder="Describe how the assistant should behave..."
+          ></textarea>
+
+          <div class="button-row">
+            <button id="sendToAgentButton" class="primary">Ask Agent</button>
+            <button id="useTranscriptButton">Use Transcript</button>
+            <button id="clearReplyButton" class="ghost">Clear Reply</button>
+          </div>
+
+          <label class="field-label" for="agentReplyOutput">Agent reply</label>
+          <textarea
+            id="agentReplyOutput"
+            rows="8"
+            placeholder="The model response will appear here..."
+            readonly
+          ></textarea>
+        </section>
+
+        <section class="panel panel-tts">
+          <div class="panel-heading">
+            <div>
+              <p class="panel-tag">Text To Speech</p>
+              <h2>Speak any text aloud</h2>
+            </div>
+            <div class="status-pill" id="speechStatus">Idle</div>
+          </div>
+
+          <div class="controls-grid">
+            <label>
+              Voice
+              <select id="voiceSelect"></select>
+            </label>
+            <label>
+              Rate
+              <input id="rateInput" type="range" min="0.6" max="1.4" step="0.1" value="1" />
+              <span id="rateValue">1.0x</span>
+            </label>
+            <label>
+              Pitch
+              <input id="pitchInput" type="range" min="0.7" max="1.4" step="0.1" value="1" />
+              <span id="pitchValue">1.0</span>
+            </label>
+          </div>
+
+          <div class="button-row">
+            <button id="speakButton" class="primary">Speak Text</button>
+            <button id="speakReplyButton">Speak Agent Reply</button>
+            <button id="pauseButton">Pause</button>
+            <button id="resumeButton">Resume</button>
+            <button id="stopButton" class="ghost">Stop</button>
+          </div>
+        </section>
+
+        <section class="panel panel-stt">
+          <div class="panel-heading">
+            <div>
+              <p class="panel-tag">Speech To Text</p>
+              <h2>Turn your voice into text</h2>
+            </div>
+            <div class="status-pill listening" id="listenStatus">Ready</div>
+          </div>
+
+          <div class="button-row">
+            <button id="startListeningButton" class="primary">Start Listening</button>
+            <button id="stopListeningButton" class="ghost">Stop Listening</button>
+            <button id="copyTranscriptButton">Copy Transcript</button>
+          </div>
+
+          <label class="toggle-row">
+            <input type="checkbox" id="continuousToggle" checked />
+            <span>Continuous listening</span>
+          </label>
+
+          <label class="field-label" for="transcriptOutput">Transcript</label>
+          <textarea
+            id="transcriptOutput"
+            rows="8"
+            placeholder="Your transcript will appear here..."
+          ></textarea>
+
+          <p class="support-note" id="supportNote"></p>
+        </section>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
