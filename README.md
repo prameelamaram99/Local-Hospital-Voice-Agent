@@ -1,62 +1,204 @@
 # Local Hospital Voice Agent
 
-A local hospital voice assistant, or a customized voice agent based on the system prompt you provide, built with browser speech-to-text, browser text-to-speech, and Ollama for on-device AI chat.
+Local Hospital Voice Agent is a browser-based voice assistant demo that runs on your machine and connects to a local Ollama model. It combines:
 
-I used AI to design the interface, connect the speech flow, and build the local backend. The project taught me how to combine voice UX with local LLMs into one usable prototype.
+- Browser speech-to-text for microphone input
+- Browser text-to-speech for spoken replies
+- A lightweight Python server for static hosting and API proxying
+- Ollama for private, local AI chat inference
+
+The default experience is tuned for a hospital-style assistant, but the app is intentionally flexible. You can change the system prompt and turn it into a different local voice agent without changing the code.
+
+## Demo Overview
+
+The interface includes three working areas:
+
+- `Local AI Agent`: choose an Ollama model, type or load a transcript, and send prompts
+- `Text To Speech`: select a browser voice, control rate and pitch, and speak any text or the latest reply
+- `Speech To Text`: capture microphone input in supported browsers and reuse the transcript as a prompt
 
 ## Features
 
-- Speech to text with the browser microphone APIs
-- Local AI chat through Ollama models running on your machine
-- Text to speech for prompts and model replies
-- Customizable system prompt so the same app can behave like a hospital assistant or another voice agent
-- Simple local Python server with a clean browser UI
+- Fully local AI workflow with Ollama at `http://127.0.0.1:11434`
+- Simple Python backend with `GET /api/models` and `POST /api/chat`
+- Customizable system prompt for different assistant personas
+- Auto-speak option for model responses
+- Continuous speech-recognition mode for smoother voice capture
+- Clean single-page UI with no frontend build step
 
-## Tech stack
+## Tech Stack
 
-- `HTML`, `CSS`, `JavaScript`
+- `HTML`
+- `CSS`
+- `Vanilla JavaScript`
 - `Python 3`
 - `Ollama`
-- Browser `SpeechRecognition` and `speechSynthesis` APIs
+- Browser `SpeechRecognition` / `webkitSpeechRecognition`
+- Browser `speechSynthesis`
 
-## Run locally
+## Project Structure
 
-1. Open PowerShell in `E:\VocieAgent-Hospital`
-2. Start Ollama so the local API is available at `http://127.0.0.1:11434`
-3. Run:
+```text
+.
+|-- index.html    # App layout
+|-- styles.css    # UI styling
+|-- app.js        # Frontend speech + chat logic
+|-- server.py     # Static file server and Ollama proxy
+`-- README.md
+```
+
+## Requirements
+
+Before running the app, make sure you have:
+
+- Python 3.10+ installed
+- Ollama installed and running locally
+- At least one Ollama model pulled locally
+- A modern browser
+
+For best speech-to-text support, use:
+
+- Google Chrome
+- Microsoft Edge
+
+## Quick Start
+
+### 1. Start Ollama
+
+Make sure Ollama is running locally and that you have a model available.
+
+Example:
+
+```powershell
+ollama serve
+ollama pull llama3.2:latest
+```
+
+If Ollama is already running as a background app on your machine, you can skip starting it manually.
+
+### 2. Start the app server
+
+From the project folder:
 
 ```powershell
 python server.py
 ```
 
-4. Open the local URL shown in the terminal, such as `http://127.0.0.1:8080`
-5. Pick a model, speak or type a prompt, and let the browser read the answer aloud
+The server tries these ports in order:
 
-## How it works
+- `8000`
+- `8080`
+- `8501`
+- `8888`
+- `9000`
 
-1. The browser captures speech using built-in speech recognition
-2. The transcript or typed prompt is sent to the local Python backend
-3. The backend forwards the request to a local Ollama model
-4. The UI displays the reply and can automatically speak it with browser text-to-speech
+You should see output like:
 
-## Challenge submission summary
+```text
+Serving Voice Agent Studio at http://127.0.0.1:8000
+```
 
-Project title: `Local Hospital Voice Agent`
+### 3. Open the app
 
-Description:
+Visit the local URL printed in the terminal, for example:
 
-`A local hospital voice assistant or a customized voice agent based on the system prompt we provide, built with browser speech-to-text, browser text-to-speech, and Ollama for on-device AI chat. I used AI to design the interface, connect the speech flow, and build the local backend. The project taught me how to combine voice UX with local LLMs into one usable prototype.`
+```text
+http://127.0.0.1:8000
+```
+
+### 4. Talk to the assistant
+
+1. Select a local model
+2. Type a prompt or record speech
+3. Optionally edit the system prompt
+4. Click `Ask Agent`
+5. Listen to the answer with auto-speak or the speech controls
+
+## How It Works
+
+1. The browser captures spoken input using speech recognition when supported.
+2. The transcript can be inserted into the main prompt box.
+3. The frontend sends the prompt, selected model, and system prompt to the local Python backend.
+4. The backend forwards the request to Ollama's chat API.
+5. The frontend renders the reply and can read it aloud using browser text-to-speech.
+
+## API Endpoints
+
+### `GET /api/models`
+
+Returns the list of local Ollama models plus the configured default model.
+
+Example response:
+
+```json
+{
+  "models": ["llama3.2:latest"],
+  "defaultModel": "llama3.2:latest"
+}
+```
+
+### `POST /api/chat`
+
+Sends a chat request to Ollama.
+
+Example request:
+
+```json
+{
+  "model": "llama3.2:latest",
+  "message": "Give me a warm welcome for patients arriving at the hospital.",
+  "systemPrompt": "You are a calm, helpful hospital voice assistant."
+}
+```
+
+Example response:
+
+```json
+{
+  "response": "Welcome. We're here to help and guide you through each step today.",
+  "model": "llama3.2:latest"
+}
+```
+
+## Customization Ideas
+
+- Change the default system prompt for a different assistant persona
+- Point the UI at a different locally available Ollama model
+- Adjust voice, speaking rate, and pitch for accessibility or tone
+- Extend the backend with logging, conversation memory, or domain-specific prompts
+
+## Troubleshooting
+
+### Ollama unavailable
+
+If the model list does not load:
+
+- Confirm Ollama is running
+- Confirm Ollama is reachable at `http://127.0.0.1:11434`
+- Confirm you have at least one local model installed
+
+### No speech recognition
+
+If microphone transcription does not work:
+
+- Use Chrome or Edge
+- Allow microphone access in the browser
+- Check whether your browser supports `SpeechRecognition` or `webkitSpeechRecognition`
+
+### No text-to-speech voices
+
+If the voice dropdown looks empty at first:
+
+- Wait a moment for browser voices to load
+- Refresh the page
+- Check OS/browser voice support
 
 ## Notes
 
-- The backend calls your local Ollama server at `http://127.0.0.1:11434`
-- For best speech-to-text support, use Google Chrome or Microsoft Edge
-- Voice availability depends on your operating system and browser
-- Text-to-speech usually works in most modern browsers
+- This project keeps AI inference local by using Ollama on the same machine.
+- Speech recognition and speech synthesis still depend on browser support and operating-system voice availability.
+- The app does not require a frontend framework or bundler.
 
-## Project files
+## License
 
-- `index.html` contains the UI structure
-- `styles.css` contains the styling
-- `app.js` contains the speech and chat logic
-- `server.py` serves the UI and exposes local `/api/models` and `/api/chat`
+Add the license you want for this repository, such as `MIT`, before publishing broadly.
